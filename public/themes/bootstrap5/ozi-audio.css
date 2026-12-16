@@ -1,0 +1,60 @@
+/**
+ * ozi-ui/audio — themes/bootstrap5/ozi-audio.css
+ *
+ * O que o tema `bootstrap5` do core tinha do ozi-audio (tokens.css, dark.css e overrides.css), saído do core
+ * na 3.0 com o satélite. Posto pelo core quando `oziConf({ theme: 'bootstrap5' })` e o audio está na página
+ * (entrada `themes` do ozi-satellite.json), antes do css/ozi-audio.css, como o <link> do tema.
+ */
+
+/* ─── tokens (claro) — themes/bootstrap5/tokens.css ─── */
+:root {
+    --ozi-audio-bg:                 var(--bs-tertiary-bg,  #f8f9fa);
+}
+
+/* ─── escuro — themes/bootstrap5/dark.css ─── */
+[data-ozi-theme="dark"] {
+    --ozi-audio-bg:             var(--bs-tertiary-bg,     #2b3035);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-bs-theme="light"]):not([data-ozi-theme="light"]) {
+        --ozi-audio-bg:            #2b3035;
+    }
+}
+
+/* ─── estrutura — themes/bootstrap5/overrides.css ─── */
+.ozi-audio__main {
+    background:    var(--ozi-audio-bg);
+    border:        var(--ozi-border-width) solid var(--ozi-border-color);
+    border-radius: var(--ozi-radius-lg);
+    padding:       var(--ozi-spacing-3);
+}
+
+.ozi-audio__controls {
+    display:     flex;
+    align-items: center;
+    gap:         var(--ozi-spacing-2);
+    flex-wrap:   wrap;
+}
+
+.ozi-audio__btn {
+    background:    transparent;
+    border:        none;
+    padding:       var(--ozi-spacing-1) var(--ozi-spacing-2);
+    border-radius: var(--ozi-radius-sm);
+    cursor:        pointer;
+    color:         var(--ozi-audio-btn-color);
+    transition:    background var(--ozi-transition-fast);
+    display:       inline-flex;
+    align-items:   center;
+}
+.ozi-audio__btn:hover { background: var(--ozi-audio-btn-hover-bg); }
+
+.ozi-audio__progress,
+.ozi-audio__volume {
+    flex:         1;
+    min-width:    60px;
+    accent-color: var(--ozi-color-primary);
+}
+
+.ozi-audio__record--active { color: var(--ozi-audio-record-color); }

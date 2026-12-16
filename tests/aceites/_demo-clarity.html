@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-ozi-theme="dark" data-ozi-skin="clarity">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>clarity · ozi-audio — teste ao vivo (dev-hard)</title>
+
+<!-- tokens base + skin clarity (ordem: default → tokens → overrides → dark) -->
+<link rel="stylesheet" href="../plugins/ozi-ui/themes/default/tokens.css">
+<link rel="stylesheet" href="../plugins/ozi-ui/satellites/audio/themes/clarity/tokens.css">
+<link rel="stylesheet" href="../plugins/ozi-ui/satellites/audio/themes/clarity/overrides.css">
+<link id="skin-dark" rel="stylesheet" href="../plugins/ozi-ui/satellites/audio/themes/clarity/dark.css">
+
+<style>
+  body { margin:0; font-family: system-ui, -apple-system, sans-serif; color:#e6e8ec;
+         background: radial-gradient(120% 60% at 50% 0%, #16181e 0%, #0d0e11 60%); min-height:100vh; padding:32px; }
+  h1 { font-size:20px; margin:0 0 4px; } .sub{ color:#7d848f; font-size:13px; margin:0 0 24px; }
+  .row { display:flex; gap:8px; margin-bottom:20px; }
+  .row button { font:12px ui-monospace,monospace; padding:7px 12px; border:1px solid rgba(255,255,255,.14);
+                border-radius:8px; background:rgba(255,255,255,.04); color:#e6e8ec; cursor:pointer; }
+  .grid { display:flex; flex-direction:column; gap:18px; max-width:820px; }
+  .card { border:1px solid rgba(255,255,255,.07); border-radius:14px; background:rgba(255,255,255,.022); padding:18px 20px; }
+  .card h2 { margin:0 0 12px; font-size:14px; font-weight:600; }
+  .card .tag { font:11px ui-monospace,monospace; color:#ff9a73; }
+  .stage { display:flex; align-items:center; min-height:56px; }
+  #log { max-width:820px; margin-top:20px; font:11.5px ui-monospace,monospace; color:#9aa2ae;
+         border:1px solid rgba(255,255,255,.07); border-radius:12px; padding:12px 14px; max-height:220px; overflow:auto; }
+  #log div { padding:2px 0; }
+  :root[data-ozi-theme="light"] body, html[data-ozi-theme="light"] { }
+</style>
+</head>
+<body>
+<h1>clarity · ozi-audio — teste ao vivo</h1>
+<p class="sub">dev-hard · componente real + skin clarity + comportamento. Precisa permitir o microfone.</p>
+
+<div class="row">
+  <button onclick="setTheme('dark')">escuro</button>
+  <button onclick="setTheme('light')">claro</button>
+  <button onclick="document.getElementById('log').innerHTML=''">limpar log</button>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="tag">player</div><h2>Modo player</h2>
+    <div class="stage">
+      <div data-ozi-audio="player"
+           data-ozi-audio-url="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA="
+           data-ozi-audio-title="Episode 01 — sample tone"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tag">recorder · saved=player</div><h2>Modo recorder (salvo · padrão)</h2>
+    <div class="stage">
+      <div data-ozi-audio="recorder" data-ozi-audio-save-url="/mock-save"
+           data-ozi-audio-save-field="recording" data-ozi-audio-saved="player"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tag">recorder · saved=combo</div><h2>Modo recorder (salvo · combo)</h2>
+    <div class="stage">
+      <div data-ozi-audio="recorder" data-ozi-audio-save-url="/mock-save"
+           data-ozi-audio-save-field="recording" data-ozi-audio-saved="combo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tag">full</div><h2>Modo full</h2>
+    <div class="stage">
+      <div data-ozi-audio="full"
+           data-ozi-audio-url="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA="
+           data-ozi-audio-title="Base take"
+           data-ozi-audio-save-url="/mock-save" data-ozi-audio-save-field="audio_file"></div>
+    </div>
+  </div>
+</div>
+
+<div id="log"></div>
+
+<script>
+  // mock do sender (igual ao Designer): responde { ok:true } em 700ms
+  window.oziLoadData = function (payload) {
+    var f = payload && payload.zldFiles && payload.zldFiles[0];
+    logEv('oziLoadData(mock)', 'POST ' + (payload && payload.zldUrl) + (f ? ' · ' + f.name + '=' + (f.filename||'') : ''));
+    return new Promise(function (res) { setTimeout(function () { res({ ok:true, status:200, data:{ stored:true } }); }, 700); });
+  };
+
+  function setTheme(t){ document.documentElement.setAttribute('data-ozi-theme', t); logEv('theme', t); }
+
+  function logEv(name, info){
+    var d = document.createElement('div');
+    var now = new Date();
+    var ts = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+':'+String(now.getSeconds()).padStart(2,'0');
+    d.textContent = ts + '  ' + name + (info ? '  ' + info : '');
+    var log = document.getElementById('log'); log.insertBefore(d, log.firstChild);
+  }
+  ['ozi:audio-play','ozi:audio-pause','ozi:audio-record-start','ozi:audio-record-pause','ozi:audio-record-resume','ozi:audio-recorded','ozi:audio-saved','ozi:audio-save-error','ozi:init','ozi:change','ozi:destroy']
+    .forEach(function(n){ document.addEventListener(n, function(e){ logEv(n, e.detail && e.detail.name ? e.detail.name : ''); }); });
+</script>
+
+<!-- boot do OZI (carrega ozi-audio.css/js/lang) -->
+<script src="../plugins/ozi-ui/ozi.js"></script>
+<script src="../plugins/ozi-ui/satellites/audio/themes/clarity/js/ozi-audio-clarity.js"></script>
+<script>
+  oziConf({ satellites: ['../plugins/ozi-ui/satellites/audio/ozi-satellite.js'], plugins: ['audio'], core: { log: true } });
+
+  function scanClarity(){ if (window.OziAudioClarity) { window.OziAudioClarity.scan(document); logEv('clarity', 'scan()'); } }
+
+  // reinstala o mock DEPOIS do ozi-loaddata (que sobrescreveria o daqui de cima):
+  // responde { ok:true } em 700ms, pro "Concluir" fechar o ciclo sem endpoint real.
+  function installMockSender(){
+    window.oziLoadData = function (payload) {
+      var f = payload && payload.zldFiles && payload.zldFiles[0];
+      logEv('oziLoadData(mock)', 'POST ' + (payload && payload.zldUrl) + (f ? ' · ' + f.name : ''));
+      return new Promise(function (res) { setTimeout(function () { res({ ok:true, status:200, data:{ stored:true } }); }, 700); });
+    };
+  }
+
+  function onReady(){ installMockSender(); scanClarity(); }
+
+  if (window.OZI && OZI.ready) OZI.ready(onReady);
+  else window.addEventListener('load', function(){ setTimeout(onReady, 500); });
+</script>
+</body>
+</html>

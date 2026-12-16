@@ -1,0 +1,18 @@
+/**
+ * ozi-ui/audio — themes/_template/ozi-audio.css
+ *
+ * Modelo do arquivo do audio para um tema novo do app (o que o themes/_template do core tinha do audio).
+ * Copie para o seu tema, descomente o que mudar e ponha o <link> depois dos do tema; ou declare na entrada
+ * `themes` (satélite próprio). Os tokens são lidos pelo css/ozi-audio.css por var(..., padrão).
+ */
+
+:root {
+    /* --ozi-audio-bg:             ; */
+}
+
+[data-ozi-theme="dark"] {
+    /* --ozi-audio-bg:         ; */
+}
+
+/* ─── estrutura (o componente tem CSS próprio) ─── */
+.ozi-audio__main          { /* background: var(--ozi-audio-bg); border: var(--ozi-border-width) solid var(--ozi-border-color); border-radius: var(--ozi-radius-lg); */ }

@@ -1,0 +1,34 @@
+/**
+ * ozi-ui/audio — themes/tailwind/ozi-audio.css
+ *
+ * O que o tema `tailwind` do core tinha do ozi-audio (tokens.css, dark.css e overrides.css), saído do core
+ * na 3.0 com o satélite. Posto pelo core quando `oziConf({ theme: 'tailwind' })` e o audio está na página
+ * (entrada `themes` do ozi-satellite.json), antes do css/ozi-audio.css, como o <link> do tema.
+ */
+
+/* ─── tokens (claro) — themes/tailwind/tokens.css ─── */
+:root {
+    --ozi-audio-bg:             #f9fafb;
+}
+
+/* ─── escuro — themes/tailwind/dark.css ─── */
+[data-ozi-theme="dark"] {
+    --ozi-audio-bg:             #1f2937;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not(.light):not([data-ozi-theme="light"]) {
+        --ozi-audio-bg:             #1f2937;
+    }
+}
+
+/* ─── shell alinhado ao Tailwind — themes/tailwind/overrides.css ─── */
+/* O componente tem CSS próprio (css/ozi-audio.css) baseado em tokens; aqui só o container recebe o look de card. */
+.ozi-audio__main {
+    background:    var(--ozi-audio-bg);
+    border:        var(--ozi-border-width) solid var(--ozi-border-color);
+    border-radius: var(--ozi-radius-lg);      /* rounded-lg */
+    padding:       .75rem;
+}
+.ozi-audio__progress,
+.ozi-audio__volume-bar { accent-color: var(--ozi-color-primary); }

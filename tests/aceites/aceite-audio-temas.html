@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ozi-ui/audio — Aceite: CSS do audio por tema (entrada themes)</title>
+<link rel="stylesheet" href="../plugins/ozi-ui/themes/default/tokens.css">
+<link rel="stylesheet" href="../plugins/ozi-ui/themes/default/dark.css">
+<style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    .pass { color: #15803d; } .fail { color: #b91c1c; } li { margin: .35rem 0; }
+    #veredito { font-weight: bold; font-size: 1.1rem; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<h1>ozi-ui/audio — CSS do audio por tema</h1>
+<p>O que os temas do core tinham do audio saiu com ele (resposta 1 do autor, 15/12): o satélite traz
+<code>themes/&lt;tema&gt;/ozi-audio.css</code> e declara na entrada <code>themes</code> do descritor; o core põe o do tema
+de <code>oziConf({ theme })</code> quando o audio carrega (<code>OziConf._themeCss</code>), antes do CSS do componente (a ordem de
+um <code>&lt;link&gt;</code> de tema), e troca quando o tema muda. Tema sem arquivo: nenhum.</p>
+<ul id="resultados"></ul>
+<div id="veredito">aguardando boot…</div>
+<div id="au" data-ozi-audio="player"></div>
+
+<script>
+    var avisos = [];
+    var _warn = console.warn;
+    console.warn = function () { avisos.push(Array.prototype.slice.call(arguments).map(String).join(' ')); return _warn.apply(console, arguments); };
+</script>
+<script src="../plugins/ozi-ui/ozi.js"></script>
+<script>
+    oziConf({ satellites: ['../plugins/ozi-ui/satellites/audio/ozi-satellite.js'], plugins: ['audio'], lang: 'pt-BR' });
+
+    var erros = [];
+    window.addEventListener('error', function (ev) {
+        if (ev.message === 'Script error.' && !ev.filename && !ev.lineno) return;
+        erros.push((ev.message || 'error') + ' @ ' + ev.filename + ':' + ev.lineno);
+    });
+    function check(nome, ok, extra) {
+        var li = document.createElement('li');
+        li.className = ok ? 'pass' : 'fail';
+        li.textContent = (ok ? '✓ ' : '✗ ') + nome + (extra ? ' — ' + extra : '');
+        document.getElementById('resultados').appendChild(li);
+        return ok;
+    }
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    function link() { return document.querySelector('link[data-ozi-theme-css="audio"]'); }
+    function href() { var l = link(); return l ? l.getAttribute('href') : null; }
+    function prop(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+    function loaded(l) {
+        return new Promise(function (ok) {
+            if (!l) return ok();
+            if (l.sheet) { try { if (l.sheet.cssRules) return ok(); } catch (e) {} }
+            l.addEventListener('load', function () { ok(); }, { once: true });
+            l.addEventListener('error', function () { ok(); }, { once: true });
+            setTimeout(ok, 1500);
+        });
+    }
+    // troca de href: o link.sheet pode seguir sendo a folha velha até a nova chegar; espera o load do href novo
+    async function tema(t) {
+        var l = link();
+        var veio = l ? new Promise(function (ok) {
+            l.addEventListener('load', function () { ok(); }, { once: true });
+            l.addEventListener('error', function () { ok(); }, { once: true });
+            setTimeout(ok, 2000);
+        }) : null;
+        oziConf({ theme: t });
+        var n = link();
+        if (n && n !== l) await loaded(n);          // link novo (de nenhum para um)
+        else if (n && veio) await veio;             // mesmo link, href trocado
+        await wait(30);
+    }
+
+    // contraste do texto do player (a linha "audio: texto" que saiu do _verificador-tema do core): cor e fundo
+    // medidos no .ozi-audio montado; o fundo translúcido do escuro é composto sobre a página (--ozi-color-white)
+    function rgba(s) {
+        var m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(s || '');
+        return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null;
+    }
+    function sobre(c, b) { var a = c[3]; return [c[0] * a + b[0] * (1 - a), c[1] * a + b[1] * (1 - a), c[2] * a + b[2] * (1 - a), 1]; }
+    function lum(c) {
+        var v = c.slice(0, 3).map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+        return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+    }
+    function contrasteTexto() {
+        var el = document.querySelector('.ozi-audio');
+        if (!el) return null;
+        var s = document.createElement('span'); s.style.color = 'var(--ozi-color-white, #fff)'; document.body.appendChild(s);
+        var pagina = rgba(getComputedStyle(s).color) || [255, 255, 255, 1]; s.remove();
+        if (pagina[3] < 1) pagina = sobre(pagina, [255, 255, 255, 1]);
+        var bg = rgba(getComputedStyle(el).backgroundColor), fg = rgba(getComputedStyle(el).color);
+        if (!bg || !fg) return null;
+        bg = sobre(bg, pagina); fg = sobre(fg, bg);
+        var l1 = lum(fg), l2 = lum(bg);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+    function checkContraste(nome) {
+        var claro = contrasteTexto();
+        document.documentElement.setAttribute('data-ozi-theme', 'dark');
+        var escuro = contrasteTexto();
+        document.documentElement.removeAttribute('data-ozi-theme');
+        return check(nome + ': texto do player ≥ 4.5:1 no claro e no escuro',
+            claro !== null && escuro !== null && claro >= 4.5 && escuro >= 4.5,
+            'claro ' + (claro || 0).toFixed(2) + ':1, escuro ' + (escuro || 0).toFixed(2) + ':1');
+    }
+
+    var vered = document.getElementById('veredito');
+    var watchdog = setTimeout(function () { vered.textContent = '✗ FALHOU — testes não terminaram em 15s'; vered.className = 'fail'; }, 15000);
+
+    OZI.ready(function () {
+        (async function () {
+            var todos = true;
+            await loaded(link()); await wait(100);
+
+            // 1. o tema padrão
+            todos = check('1a tema default: o core pôs themes/default/ozi-audio.css',
+                /satellites\/audio\/themes\/default\/ozi-audio\.css(\?|$)/.test(href() || ''), href()) && todos;
+            var own = [].slice.call(document.querySelectorAll('link[rel="stylesheet"]')).filter(function (l) { return /satellites\/audio\/css\/ozi-audio\.css/.test(l.href); })[0];
+            var all = [].slice.call(document.querySelectorAll('link[rel="stylesheet"]'));
+            todos = check('1b antes do CSS do componente (ordem de um <link> de tema)',
+                !!own && all.indexOf(link()) > -1 && all.indexOf(link()) < all.indexOf(own),
+                'tema=' + all.indexOf(link()) + ' componente=' + all.indexOf(own)) && todos;
+            todos = check('1c um <link> só (o audio carregou uma vez)', document.querySelectorAll('link[data-ozi-theme-css="audio"]').length === 1) && todos;
+            todos = check('1d token do tema vale: --ozi-audio-btn-hover-bg = --ozi-color-primary-light',
+                prop('--ozi-audio-btn-hover-bg') !== '' && prop('--ozi-audio-btn-hover-bg') === prop('--ozi-color-primary-light'),
+                prop('--ozi-audio-btn-hover-bg') + ' / ' + prop('--ozi-color-primary-light')) && todos;
+            document.documentElement.setAttribute('data-ozi-theme', 'dark');
+            todos = check('1e escuro do tema: --ozi-audio-bg = --ozi-color-gray-100',
+                prop('--ozi-audio-bg') !== '' && prop('--ozi-audio-bg') === prop('--ozi-color-gray-100'), prop('--ozi-audio-bg')) && todos;
+            document.documentElement.removeAttribute('data-ozi-theme');
+            todos = checkContraste('1f default') && todos;
+
+            // 2. troca de tema pelo oziConf
+            await tema('bootstrap5');
+            todos = check('2a theme bootstrap5: troca para themes/bootstrap5/ozi-audio.css',
+                /themes\/bootstrap5\/ozi-audio\.css/.test(href() || '') && document.querySelectorAll('link[data-ozi-theme-css="audio"]').length === 1, href()) && todos;
+            todos = check('2b token do bootstrap5 (fallback sem o Bootstrap): --ozi-audio-bg #f8f9fa',
+                prop('--ozi-audio-bg').toLowerCase() === '#f8f9fa', prop('--ozi-audio-bg')) && todos;
+            todos = checkContraste('2d bootstrap5') && todos;
+            await tema('tailwind');
+            todos = check('2c theme tailwind: themes/tailwind/ozi-audio.css, --ozi-audio-bg #f9fafb',
+                /themes\/tailwind\/ozi-audio\.css/.test(href() || '') && prop('--ozi-audio-bg').toLowerCase() === '#f9fafb', href() + ' ' + prop('--ozi-audio-bg')) && todos;
+            todos = checkContraste('2e tailwind') && todos;
+
+            // 3. tema sem arquivo do audio, e a volta
+            await tema('custom');
+            todos = check('3a theme custom (sem arquivo): o <link> sai e o token some', !link() && prop('--ozi-audio-bg') === '', prop('--ozi-audio-bg')) && todos;
+            await tema('default');
+            todos = check('3b volta ao default: o <link> volta', /themes\/default\/ozi-audio\.css/.test(href() || ''), href()) && todos;
+            // achado do anel 2 (16/12): a varredura do documento inteiro (wire:navigate) via o <link> no <head>
+            OZI.attrs.scan(document);
+            var w = avisos.filter(function (a) { return a.indexOf('data-ozi-theme-css') > -1; });
+            todos = check('3c o <link> do tema não vira OZI-W001 numa varredura do documento inteiro',
+                OZI.attrs.isKnown('data-ozi-theme-css') && w.length === 0, w.join(' | ')) && todos;
+
+            todos = check('zero erros JS', erros.length === 0, erros.join(' | ')) && todos;
+            clearTimeout(watchdog);
+            vered.textContent = todos ? '✓ ACEITE ozi-ui/audio temas: PASSOU' : '✗ ACEITE ozi-ui/audio temas: FALHOU';
+            vered.className = todos ? 'pass' : 'fail';
+        })().catch(function (err) {
+            clearTimeout(watchdog);
+            check('exceção não tratada no teste', false, String(err) + (err && err.stack ? ' | ' + err.stack : ''));
+            vered.textContent = '✗ ACEITE ozi-ui/audio temas: FALHOU (exceção)';
+            vered.className = 'fail';
+        });
+    });
+</script>
+</body>
+</html>

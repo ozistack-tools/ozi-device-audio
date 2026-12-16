@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "package": "ozi-ui/audio",
+  "assets": "public",
+  "plugins": {
+    "audio": {
+      "deps": ["load"],
+      "js": "js/ozi-audio.js",
+      "css": "css/ozi-audio.css",
+      "lang": "lang/{lang}.js",
+      "icons": "svg/",
+      "manifest": "ozi-audio.manifest.json",
+      "themes": {
+        "default": "themes/default/ozi-audio.css",
+        "bootstrap5": "themes/bootstrap5/ozi-audio.css",
+        "tailwind": "themes/tailwind/ozi-audio.css"
+      }
+    }
+  },
+  "groups": { "livewire": ["audio"] }
+}

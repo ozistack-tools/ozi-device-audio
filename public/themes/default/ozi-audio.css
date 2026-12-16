@@ -1,0 +1,31 @@
+/**
+ * ozi-ui/audio — themes/default/ozi-audio.css
+ *
+ * O que o tema `default` do core tinha do ozi-audio (tokens.css e dark.css), saído do core na 3.0 com o
+ * satélite. Posto pelo core quando `oziConf({ theme: 'default' })` (o padrão) e o audio está na página
+ * (entrada `themes` do ozi-satellite.json). Os tokens são lidos pelo css/ozi-audio.css por var(..., padrão).
+ */
+
+/* ─── tokens (claro) — themes/default/tokens.css ─── */
+:root {
+    --ozi-audio-bg:                 var(--ozi-color-gray-50);
+    --ozi-audio-border:             var(--ozi-border-color);
+    --ozi-audio-radius:             var(--ozi-radius-lg);
+    --ozi-audio-btn-color:          var(--ozi-color-primary);
+    --ozi-audio-btn-hover-bg:       var(--ozi-color-primary-light);
+    --ozi-audio-progress-track:     var(--ozi-color-gray-200);
+    --ozi-audio-progress-fill:      var(--ozi-color-primary);
+    --ozi-audio-record-color:       var(--ozi-color-danger);
+    --ozi-audio-record-active-bg:   var(--ozi-color-danger-light);
+}
+
+/* ─── escuro — themes/default/dark.css ─── */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-ozi-theme="light"]) {
+        --ozi-audio-bg:             var(--ozi-color-gray-100);
+    }
+}
+
+[data-ozi-theme="dark"] {
+    --ozi-audio-bg:             var(--ozi-color-gray-100);
+}

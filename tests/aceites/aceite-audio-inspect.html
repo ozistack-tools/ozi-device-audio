@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ozi-ui/audio — Aceite: OZI.inspect e OZI-W001 pelo satélite</title>
+<style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    .pass { color: #15803d; } .fail { color: #b91c1c; } li { margin: .35rem 0; }
+    #veredito { font-weight: bold; font-size: 1.1rem; margin-top: 1rem; }
+    .fixtures { border-top: 1px dashed #ddd; margin-top: 1rem; padding-top: 1rem; opacity: .35; }
+</style>
+</head>
+<body>
+<h1>ozi-ui/audio — <code>OZI.inspect</code> e OZI-W001 pelo satélite</h1>
+<p>As checagens do audio que estavam no <code>aceite-inspect.html</code> do core (3.x, #63), com o audio carregado como
+satélite (<code>oziConf({ satellites })</code>): a configuração sai da fatia embutida, sem rede; a instância é guardada
+pelo <code>id</code> (<code>"instanceKey": "id"</code>); o resumo da página mostra a versão do satélite; o OZI-W001 conhece
+os atributos do audio e segue acusando um nome errado.</p>
+<ul id="resultados"></ul>
+<div id="veredito">aguardando boot…</div>
+
+<div class="fixtures">
+    <div id="au" data-ozi-audio="player" data-ozi-audio-url="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="></div>
+    <div id="au2" data-ozi-audio="player" data-ozi-audio-volumee="false"></div>
+</div>
+
+<script>
+    var avisos = [];
+    var _warn = console.warn;
+    console.warn = function () { avisos.push(Array.prototype.slice.call(arguments).map(String).join(' ')); return _warn.apply(console, arguments); };
+</script>
+<script src="../plugins/ozi-ui/ozi.js"></script>
+<script>
+    oziConf({ satellites: ['../plugins/ozi-ui/satellites/audio/ozi-satellite.js'], plugins: ['audio'], lang: 'pt-BR' });
+
+    var erros = [];
+    window.addEventListener('error', function (ev) {
+        if (ev.message === 'Script error.' && !ev.filename && !ev.lineno) return;
+        erros.push((ev.message || 'error') + ' @ ' + ev.filename + ':' + ev.lineno);
+    });
+    function check(nome, ok, extra) {
+        var li = document.createElement('li');
+        li.className = ok ? 'pass' : 'fail';
+        li.textContent = (ok ? '✓ ' : '✗ ') + nome + (extra ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)) : '');
+        document.getElementById('resultados').appendChild(li);
+        return ok;
+    }
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    function cfg(r, attr) { return (r.config || []).filter(function (c) { return c.attr === attr; })[0] || null; }
+    function codes(r) { return (r.problems || []).map(function (p) { return p.code; }); }
+    var w001 = function (attr) { return avisos.filter(function (a) { var m = /OZI-W001[^"]*"([^"]+)"/.exec(a); return !!m && m[1] === attr; }); };
+
+    var vered = document.getElementById('veredito');
+    var watchdog = setTimeout(function () { vered.textContent = '✗ FALHOU — testes não terminaram em 15s'; vered.className = 'fail'; }, 15000);
+
+    OZI.ready(function () {
+        (async function () {
+            var todos = true;
+            await wait(200);
+            var pediu = [], realFetch = window.fetch;
+            window.fetch = function (u) { pediu.push(String(u)); return realFetch.apply(this, arguments); };
+            var rau0 = await OZI.inspect('#au', { print: false });
+            window.fetch = realFetch;
+
+            todos = check('1a config pela fatia embutida (sem pedido de manifesto pela rede, formato 2)',
+                pediu.length === 0 && codes(rau0).indexOf('manifest-unavailable') === -1 && !!cfg(rau0, 'data-ozi-audio') && cfg(rau0, 'data-ozi-audio-volume').value === true,
+                pediu.join(' | ') || rau0.config) && todos;
+            todos = check('1b mounted + mode player', rau0.mounted === true && rau0.state && rau0.state.mode === 'player', rau0.state) && todos;
+
+            var page = await OZI.inspect(undefined, { print: false });
+            var mine = (page.components || []).filter(function (c) { return c.plugin === 'audio'; });
+            todos = check('2a resumo: as duas instâncias, guardadas pelo id (instanceKey)',
+                mine.length === 2 && mine.map(function (c) { return c.key; }).sort().join(',') === 'au,au2', mine) && todos;
+            todos = check('2b resumo: versão do satélite (no CDN, pela URL; aqui "?")',
+                !!page.versions && !!page.versions.satellites && page.versions.satellites.audio === '?' && !!page.versions.core, page.versions) && todos;
+
+            todos = check('3a W001 calado para os atributos do audio',
+                !w001('data-ozi-audio').length && !w001('data-ozi-audio-url').length, avisos.join(' | ')) && todos;
+            todos = check('3b W001 acusa o nome errado (data-ozi-audio-volumee), uma vez',
+                w001('data-ozi-audio-volumee').length === 1, avisos.join(' | ')) && todos;
+            todos = check('3c nenhum aviso "instale ozi-ui/audio" com o satélite carregado',
+                !avisos.some(function (a) { return /ozi-ui\/audio/.test(a) && /instal/i.test(a); }), avisos.join(' | ')) && todos;
+
+            todos = check('zero erros JS', erros.length === 0, erros.join(' | ')) && todos;
+            clearTimeout(watchdog);
+            vered.textContent = todos ? '✓ ACEITE ozi-ui/audio inspect: PASSOU' : '✗ ACEITE ozi-ui/audio inspect: FALHOU';
+            vered.className = todos ? 'pass' : 'fail';
+        })().catch(function (err) {
+            clearTimeout(watchdog);
+            check('exceção não tratada no teste', false, String(err) + (err && err.stack ? ' | ' + err.stack : ''));
+            vered.textContent = '✗ ACEITE ozi-ui/audio inspect: FALHOU (exceção)';
+            vered.className = 'fail';
+        });
+    });
+</script>
+</body>
+</html>
