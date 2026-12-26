@@ -14,7 +14,7 @@
     'use strict';
 
     if (!window.oziConf) {
-        console.warn('[OZI] clarity/classmap.js: oziConf não encontrado. Carregue ozi-core.js antes.');
+        console.warn('[OZI] clarity/classmap.js: oziConf não encontrado. Carregue o ozi.js antes.');
         return;
     }
 
