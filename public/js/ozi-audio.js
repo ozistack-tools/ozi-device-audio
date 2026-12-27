@@ -1595,14 +1595,15 @@
             getValue: function (el) { var i = audioAPI.get(el); return i ? i.value : null; },
 
             // o audio não tem feedback próprio: o validate pinta abaixo do widget (classes do tema, ARIA)
-            setState: function (el, state) {
+            // `message` (3.0, B13): o texto do servidor (data-ozi-error), no lugar do obrigatório
+            setState: function (el, state, message) {
                 var i = audioAPI.get(el);
                 if (!i) return;
                 i.root.classList.toggle('ozi-audio--invalid', state === 'invalid');
                 i._painted = state === 'invalid' || state === 'valid';
                 var msg;
                 if (state === 'invalid') {
-                    msg = gravando(i) ? _t('audio.stopBeforeSubmit', 'Pare a gravação antes de enviar') : (i.requiredMessage || undefined);
+                    msg = gravando(i) ? _t('audio.stopBeforeSubmit', 'Pare a gravação antes de enviar') : (message || i.requiredMessage || undefined);
                 }
                 if (typeof validate._paint === 'function') validate._paint(el, state, msg);
             }

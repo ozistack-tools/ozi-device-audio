@@ -231,6 +231,14 @@ a ficha <code>ozi-audio.plugin.js</code> saiu; o Concluir do clarity envia como 
                 /do-servidor\.webm$/.test(A.get('pSemUrlComValor').audio.src), avisos.join(' | ')) && todos;
 
             await wait(30);
+            // [B13] o erro do servidor na moldura (data-ozi-field) aparece com o texto dele
+            var fmReq2 = document.getElementById('fmReq2');
+            fmReq2.setAttribute('data-ozi-field', ''); fmReq2.setAttribute('data-ozi-error', 'Do servidor');
+            OZI.hooks.afterRender.run(document, { source: 'teste' });
+            await new Promise(function (r) { setTimeout(r, 50); });
+            var fbS = fmReq2.querySelector('[data-ozi-validate-feedback]');
+            todos = check('data-ozi-error na moldura: o texto do servidor, visível', !!fbS && fbS.textContent === 'Do servidor' && getComputedStyle(fbS).display !== 'none',
+                fbS && fbS.textContent + ' ' + getComputedStyle(fbS).display) && todos;
             todos = check('zero erros JS', erros.length === 0, erros.join(' | ') || null) && todos;
         } catch (err) {
             check('exceção não tratada no teste', false, String(err) + (err && err.stack ? ' | ' + err.stack : ''));

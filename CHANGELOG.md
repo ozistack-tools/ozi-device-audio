@@ -8,6 +8,7 @@ documentação da 2.x.
 
 ## [1.0.0] — não lançado (sai junto da 3.0 do core) · o audio sai do core (#63 item 4; autor 15–16/12)
 
+- **Erro do servidor:** o `data-ozi-error` mostra o texto do servidor (antes, o do obrigatório).
 - **Pacote próprio `ozi-ui/audio`** (requer `ozi-ui/core` ^3.0): descritor `ozi-satellite.json` (formato 1) com a
   entrada `audio` (deps `load`, js, css, lang, ícones, manifesto) e o grupo `livewire`; provider Laravel que o
   registra no core (`OziSatellites::register`); `public/ozi-satellite.js` para o CDN (`oziConf({ satellites })`).
