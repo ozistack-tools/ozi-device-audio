@@ -16,6 +16,8 @@ documentação da 2.x.
   com os mesmos seletores. A entrada `themes` do descritor os declara; o core põe o do tema ativo antes do CSS do
   componente e troca no `oziConf({ theme })` (`OziConf._themeCss`, chamado pelo plugin ao carregar).
 - **Skin clarity** inteira em `public/themes/clarity/` (tokens, overrides, dark, `js/ozi-audio-clarity.js`).
+- **Core mínimo declarado** (`"core": "3.0"` no descritor): no CDN, onde ninguém confere o `require`, o core avisa em
+  desenvolvimento se for mais velho. O `tools/build.mjs` reprova se o número não bater com o `composer.json`.
 - Código do componente sem mudança de comportamento: só o cabeçalho e a chamada ao `_themeCss`.
 - `tools/build.mjs`: gera o `ozi-satellite.js` e a fatia do manifesto (`build-manifest.mjs --satellite` do core).
 - Aceites em `tests/aceites/` (runner do core, `run.mjs --satellite`): os do audio que eram do core, mais

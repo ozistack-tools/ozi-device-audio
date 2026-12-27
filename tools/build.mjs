@@ -2,6 +2,7 @@
 // Build do satélite ozi-ui/audio (uma fonte: o ozi-satellite.json).
 //
 //   1. gera public/ozi-satellite.js (a forma do CDN/standalone: oziConf({ satellites: [url deste arquivo] }));
+//      antes, confere o "core" do descritor contra o require do composer.json (B63);
 //   2. roda o tools/build-manifest.mjs do core com --satellite: confere o manifesto contra o código e grava a
 //      fatia de execução no js/ozi-audio.js.
 //
@@ -19,6 +20,13 @@ let problems = 0;
 
 const desc  = JSON.parse(readFileSync(join(ROOT, 'ozi-satellite.json'), 'utf8'));
 const assets = join(ROOT, desc.assets || 'public');
+
+// ── 0. "core" (B63) = o require do composer.json: o CDN avisa pelo mesmo número que o Composer exige ──────
+const need = JSON.parse(readFileSync(join(ROOT, 'composer.json'), 'utf8')).require?.['ozi-ui/core'];
+if (!/^\d+\.\d+$/.test(desc.core || '') || need !== `^${desc.core}`) {
+    problems++;
+    console.log(`ERRO     "core" do ozi-satellite.json (${desc.core}) não bate com o require do composer.json (${need})`);
+} else console.log(`ok       core mínimo ${desc.core} = require ${need}`);
 
 // ── 1. ozi-satellite.js ──────────────────────────────────────────────────────────────────────
 const q = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
@@ -42,6 +50,7 @@ const js = [
     "    var base = me && me.src ? String(me.src).replace(/[^\\/]*(?:[?#].*)?$/, '') : '';",
     '    (window.__oziSatellites = window.__oziSatellites || []).push({',
     `        package: ${q(desc.package)},`,
+    ...(desc.core ? [`        core:    ${q(desc.core)},`] : []),
     '        base:    base,',
     `        plugins: ${lit(desc.plugins || {}, '        ')}`,
     '    });',

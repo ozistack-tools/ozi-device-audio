@@ -9,6 +9,7 @@
     var base = me && me.src ? String(me.src).replace(/[^\/]*(?:[?#].*)?$/, '') : '';
     (window.__oziSatellites = window.__oziSatellites || []).push({
         package: 'ozi-ui/audio',
+        core:    '3.0',
         base:    base,
         plugins: {
             audio: {
