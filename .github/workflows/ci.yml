@@ -1,0 +1,46 @@
+name: CI
+
+# Satélite ozi-ui/audio (B62): build em dia e aceites, contra o core em desenvolvimento.
+on:
+  push:
+    branches: [1.x]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  aceites:
+    name: Build e aceites (Chrome headless)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: audio
+
+      # o core vem do repositório público de desenvolvimento; depois da 3.0, trocar pela tag lançada
+      - uses: actions/checkout@v4
+        with:
+          repository: thomaz-ozi/ozi-ui-next
+          ref: 3.x
+          path: core
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validar composer.json
+        run: composer validate --no-check-publish
+        working-directory: audio
+
+      - name: Build em dia (descritor, core mínimo e manifesto)
+        run: node tools/build.mjs --check
+        working-directory: audio
+        env:
+          OZI_CORE: ${{ github.workspace }}/core
+
+      - name: Rodar aceites
+        if: always()
+        run: node core/tests/aceites/run.mjs --satellite audio
