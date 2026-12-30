@@ -27,17 +27,12 @@
             feedback:       'ozi-feedback',
 
             // — botões —
-            button:          'ozi-btn',
             buttonPrimary:   'ozi-btn-primary',
             buttonSecondary: 'ozi-btn-secondary',
             buttonDanger:    'ozi-btn-danger',
 
-            // — utilitários —
-            hidden:   'ozi-hidden',
-            loading:  'ozi-loading',
-            disabled: 'ozi-disabled',
-            active:   'ozi-active',
-            badge:    'ozi-badge'
+            // — estado do campo buscando (ozi-autocomplete) —
+            loading:  'ozi-loading'
         }
     });
 
