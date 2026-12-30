@@ -1,5 +1,5 @@
 /**
- * ozi-ui/audio — themes/tailwind/ozi-audio.css
+ * ozi-device/audio — themes/tailwind/ozi-audio.css
  *
  * O que o tema `tailwind` do core tinha do ozi-audio (tokens.css, dark.css e overrides.css), saído do core
  * na 3.0 com o satélite. Posto pelo core quando `oziConf({ theme: 'tailwind' })` e o audio está na página

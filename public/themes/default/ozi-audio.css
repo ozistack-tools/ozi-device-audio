@@ -1,5 +1,5 @@
 /**
- * ozi-ui/audio — themes/default/ozi-audio.css
+ * ozi-device/audio — themes/default/ozi-audio.css
  *
  * O que o tema `default` do core tinha do ozi-audio (tokens.css e dark.css), saído do core na 3.0 com o
  * satélite. Posto pelo core quando `oziConf({ theme: 'default' })` (o padrão) e o audio está na página

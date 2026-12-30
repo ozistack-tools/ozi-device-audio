@@ -1,6 +1,6 @@
 name: CI
 
-# Satélite ozi-ui/audio (B62): build em dia e aceites, contra o core em desenvolvimento.
+# Satélite ozi-device/audio (B62): build em dia e aceites, contra o core em desenvolvimento.
 on:
   push:
     branches: [1.x]

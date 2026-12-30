@@ -1,4 +1,4 @@
-# ozi-ui/audio — CHANGELOG
+# ozi-device/audio — CHANGELOG
 
 Satélite do OZI-UI (#63). A versão é a deste pacote (semver, linha `1.x`); até a 3.x do core o audio morava no core,
 e o histórico de lá segue abaixo. O da linha 2.x (até a 4.4.1) fica no cabeçalho do `ozi-audio.js` e na
@@ -9,7 +9,9 @@ documentação da 2.x.
 ## [1.0.0] — não lançado (sai junto da 3.0 do core) · o audio sai do core (#63 item 4; autor 15–16/12)
 
 - **Erro do servidor:** o `data-ozi-error` mostra o texto do servidor (antes, o do obrigatório).
-- **Pacote próprio `ozi-ui/audio`** (requer `ozi-ui/core` ^3.0): descritor `ozi-satellite.json` (formato 1) com a
+- **Nome final `ozi-device/audio`**, namespace `OziDevice\Audio` (#74, 30/12; durante a montagem foi `ozi-ui/audio`, nunca
+  lançado). Atributos, API, eventos, tokens e o endereço `plugins/ozi-ui/satellites/audio` não mudam.
+- **Pacote próprio `ozi-device/audio`** (requer `ozi-ui/core` ^3.0): descritor `ozi-satellite.json` (formato 1) com a
   entrada `audio` (deps `load`, js, css, lang, ícones, manifesto) e o grupo `livewire`; provider Laravel que o
   registra no core (`OziSatellites::register`); `public/ozi-satellite.js` para o CDN (`oziConf({ satellites })`).
 - **CSS por tema (resposta 1a do autor):** os tokens, os blocos de escuro e os ajustes do audio que estavam nos temas

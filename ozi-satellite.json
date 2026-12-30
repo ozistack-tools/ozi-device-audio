@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "package": "ozi-ui/audio",
+  "package": "ozi-device/audio",
   "core": "3.0",
   "assets": "public",
   "plugins": {

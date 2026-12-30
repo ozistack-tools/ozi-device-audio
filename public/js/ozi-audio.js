@@ -2,9 +2,9 @@
  * ------------------------------------------
  * ozi-audio
  * ------------------------------------------
- * Pacote ozi-ui/audio (satélite do ozi-ui/core 3.x, #63) — sem número próprio: a versão é a do pacote (tag).
+ * Pacote ozi-device/audio (satélite do ozi-ui/core 3.x, #63) — sem número próprio: a versão é a do pacote (tag).
  *
- * ozi-ui/audio 1.0.0 (2026-12-16) — sai do core para o satélite: mesmos atributos, eventos e API. Os arquivos
+ * ozi-device/audio 1.0.0 (2026-12-16) — sai do core para o satélite: mesmos atributos, eventos e API. Os arquivos
  *   vêm de plugins/ozi-ui/satellites/audio/; o CSS de cada tema do core (default, bootstrap5, tailwind) mora em
  *   themes/<tema>/ozi-audio.css e o core o põe pelo tema ativo (OziConf._themeCss); o skin clarity mora em
  *   themes/clarity/.
@@ -225,7 +225,7 @@
     (function () {
         var a = window.OziAttrs || (window.OZI && window.OZI.attrs);
         if (a && typeof a._registerManifest === 'function') a._registerManifest(MANIFEST);
-        // [ozi-ui/audio 1.0] CSS do tema ativo (oziConf({ theme })), da entrada `themes` do ozi-satellite.json
+        // [ozi-device/audio 1.0] CSS do tema ativo (oziConf({ theme })), da entrada `themes` do ozi-satellite.json
         var c = window.OziConf;
         if (c && typeof c._themeCss === 'function') c._themeCss('audio');
     })();

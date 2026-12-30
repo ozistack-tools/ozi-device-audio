@@ -1,8 +1,8 @@
-# ozi-ui-satellite-audio
+# ozi-device-audio
 
-> **Satélite do OZI-UI · requer `ozi-ui/core` ^3.0**
+> **Parte do OZI Device · requer `ozi-ui/core` ^3.0** (o áudio é a exceção do OZI Device: precisa do OZI-UI)
 
-Pacote **`ozi-ui/audio`**: o componente `ozi-audio` (player + gravador), fora do core a partir da 3.0.
+Pacote **`ozi-device/audio`**: o componente `ozi-audio` (player + gravador), fora do core a partir da 3.0.
 Versão própria (semver, linha `1.x`), lançado junto da 3.0 do core. Licença MIT.
 
 **Estado:** 1.0.0 em montagem (branch `1.x`), ainda não publicado no Packagist.
@@ -12,10 +12,10 @@ Versão própria (semver, linha `1.x`), lançado junto da 3.0 do core. Licença 
 Laravel:
 
 ```bash
-composer require ozi-ui/audio
+composer require ozi-device/audio
 ```
 
-O provider (`OziUI\Audio\OziAudioServiceProvider`, descoberto pelo Laravel) registra o descritor
+O provider (`OziDevice\Audio\OziAudioServiceProvider`, descoberto pelo Laravel) registra o descritor
 `ozi-satellite.json` no core (`OziSatellites::register`). Depois disso a chave `audio` vale como as do core:
 
 ```blade
@@ -30,12 +30,12 @@ Sem Laravel (CDN/standalone), o core carrega o satélite antes da lista de plugi
 ```html
 <script src="…/ozi-ui/ozi.js"></script>
 <script>
-    oziConf({ satellites: ['…/ozi-ui-audio/ozi-satellite.js'], plugins: ['audio'] });
+    oziConf({ satellites: ['…/ozi-device-audio/ozi-satellite.js'], plugins: ['audio'] });
 </script>
 ```
 
 Sem o satélite, o core avisa: `data-ozi-audio*` na página, `'audio'` na lista do `oziConf`, a chave no
-`@oziScripts` (W002) e o `ozi:check` dizem "instale com composer require ozi-ui/audio".
+`@oziScripts` (W002) e o `ozi:check` dizem "instale com composer require ozi-device/audio".
 
 ## O que o pacote tem
 

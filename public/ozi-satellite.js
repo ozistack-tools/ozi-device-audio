@@ -1,5 +1,5 @@
 /*
- * ozi-ui/audio: forma do CDN/standalone, gerada de ozi-satellite.json por tools/build.mjs; não editar à mão.
+ * ozi-device/audio: forma do CDN/standalone, gerada de ozi-satellite.json por tools/build.mjs; não editar à mão.
  * Uso: oziConf({ satellites: ['…/ozi-satellite.js'] }) (o ozi.js carrega este arquivo depois do core e
  * antes dos plugins). Base = a pasta deste arquivo; a versão vem da URL do CDN (…@1.0.0/…).
  */
@@ -8,7 +8,7 @@
     var me   = document.currentScript;
     var base = me && me.src ? String(me.src).replace(/[^\/]*(?:[?#].*)?$/, '') : '';
     (window.__oziSatellites = window.__oziSatellites || []).push({
-        package: 'ozi-ui/audio',
+        package: 'ozi-device/audio',
         core:    '3.0',
         base:    base,
         plugins: {

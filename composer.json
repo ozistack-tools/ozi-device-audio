@@ -1,9 +1,9 @@
 {
-  "name": "ozi-ui/audio",
-  "description": "Audio player and recorder for OZI-UI (satellite of ozi-ui/core): configured in HTML, plain JavaScript, Livewire-ready.",
+  "name": "ozi-device/audio",
+  "description": "OZI Device: audio player and recorder for OZI-UI (needs ozi-ui/core): configured in HTML, plain JavaScript, Livewire-ready.",
   "type": "library",
   "license": "MIT",
-  "keywords": ["laravel", "livewire", "blade", "audio-player", "audio-recorder", "vanilla-js", "ozi-ui", "ozi-ui-satellite"],
+  "keywords": ["laravel", "livewire", "blade", "audio-player", "audio-recorder", "vanilla-js", "ozi-ui", "ozi-device"],
   "homepage": "https://oziui.com",
   "authors": [
     {
@@ -23,13 +23,13 @@
   },
   "autoload": {
     "psr-4": {
-      "OziUI\\Audio\\": "src/"
+      "OziDevice\\Audio\\": "src/"
     }
   },
   "extra": {
     "laravel": {
       "providers": [
-        "OziUI\\Audio\\OziAudioServiceProvider"
+        "OziDevice\\Audio\\OziAudioServiceProvider"
       ]
     }
   },

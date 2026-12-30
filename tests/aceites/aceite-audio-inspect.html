@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ozi-ui/audio — Aceite: OZI.inspect e OZI-W001 pelo satélite</title>
+<title>ozi-device/audio — Aceite: OZI.inspect e OZI-W001 pelo satélite</title>
 <style>
     body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
     .pass { color: #15803d; } .fail { color: #b91c1c; } li { margin: .35rem 0; }
@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<h1>ozi-ui/audio — <code>OZI.inspect</code> e OZI-W001 pelo satélite</h1>
+<h1>ozi-device/audio — <code>OZI.inspect</code> e OZI-W001 pelo satélite</h1>
 <p>As checagens do audio que estavam no <code>aceite-inspect.html</code> do core (3.x, #63), com o audio carregado como
 satélite (<code>oziConf({ satellites })</code>): a configuração sai da fatia embutida, sem rede; a instância é guardada
 pelo <code>id</code> (<code>"instanceKey": "id"</code>); o resumo da página mostra a versão do satélite; o OZI-W001 conhece
@@ -79,17 +79,17 @@ os atributos do audio e segue acusando um nome errado.</p>
                 !w001('data-ozi-audio').length && !w001('data-ozi-audio-url').length, avisos.join(' | ')) && todos;
             todos = check('3b W001 acusa o nome errado (data-ozi-audio-volumee), uma vez',
                 w001('data-ozi-audio-volumee').length === 1, avisos.join(' | ')) && todos;
-            todos = check('3c nenhum aviso "instale ozi-ui/audio" com o satélite carregado',
-                !avisos.some(function (a) { return /ozi-ui\/audio/.test(a) && /instal/i.test(a); }), avisos.join(' | ')) && todos;
+            todos = check('3c nenhum aviso "instale ozi-device/audio" com o satélite carregado',
+                !avisos.some(function (a) { return /ozi-device\/audio/.test(a) && /instal/i.test(a); }), avisos.join(' | ')) && todos;
 
             todos = check('zero erros JS', erros.length === 0, erros.join(' | ')) && todos;
             clearTimeout(watchdog);
-            vered.textContent = todos ? '✓ ACEITE ozi-ui/audio inspect: PASSOU' : '✗ ACEITE ozi-ui/audio inspect: FALHOU';
+            vered.textContent = todos ? '✓ ACEITE ozi-device/audio inspect: PASSOU' : '✗ ACEITE ozi-device/audio inspect: FALHOU';
             vered.className = todos ? 'pass' : 'fail';
         })().catch(function (err) {
             clearTimeout(watchdog);
             check('exceção não tratada no teste', false, String(err) + (err && err.stack ? ' | ' + err.stack : ''));
-            vered.textContent = '✗ ACEITE ozi-ui/audio inspect: FALHOU (exceção)';
+            vered.textContent = '✗ ACEITE ozi-device/audio inspect: FALHOU (exceção)';
             vered.className = 'fail';
         });
     });

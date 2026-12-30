@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build do satélite ozi-ui/audio (uma fonte: o ozi-satellite.json).
+// Build do satélite ozi-device/audio (uma fonte: o ozi-satellite.json).
 //
 //   1. gera public/ozi-satellite.js (a forma do CDN/standalone: oziConf({ satellites: [url deste arquivo] }));
 //      antes, confere o "core" do descritor contra o require do composer.json (B63);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ozi-ui/audio — Aceite: CSS do audio por tema (entrada themes)</title>
+<title>ozi-device/audio — Aceite: CSS do audio por tema (entrada themes)</title>
 <link rel="stylesheet" href="../plugins/ozi-ui/themes/default/tokens.css">
 <link rel="stylesheet" href="../plugins/ozi-ui/themes/default/dark.css">
 <style>
@@ -13,7 +13,7 @@
 </style>
 </head>
 <body>
-<h1>ozi-ui/audio — CSS do audio por tema</h1>
+<h1>ozi-device/audio — CSS do audio por tema</h1>
 <p>O que os temas do core tinham do audio saiu com ele (resposta 1 do autor, 15/12): o satélite traz
 <code>themes/&lt;tema&gt;/ozi-audio.css</code> e declara na entrada <code>themes</code> do descritor; o core põe o do tema
 de <code>oziConf({ theme })</code> quando o audio carrega (<code>OziConf._themeCss</code>), antes do CSS do componente (a ordem de
@@ -155,12 +155,12 @@ um <code>&lt;link&gt;</code> de tema), e troca quando o tema muda. Tema sem arqu
 
             todos = check('zero erros JS', erros.length === 0, erros.join(' | ')) && todos;
             clearTimeout(watchdog);
-            vered.textContent = todos ? '✓ ACEITE ozi-ui/audio temas: PASSOU' : '✗ ACEITE ozi-ui/audio temas: FALHOU';
+            vered.textContent = todos ? '✓ ACEITE ozi-device/audio temas: PASSOU' : '✗ ACEITE ozi-device/audio temas: FALHOU';
             vered.className = todos ? 'pass' : 'fail';
         })().catch(function (err) {
             clearTimeout(watchdog);
             check('exceção não tratada no teste', false, String(err) + (err && err.stack ? ' | ' + err.stack : ''));
-            vered.textContent = '✗ ACEITE ozi-ui/audio temas: FALHOU (exceção)';
+            vered.textContent = '✗ ACEITE ozi-device/audio temas: FALHOU (exceção)';
             vered.className = 'fail';
         });
     });
