@@ -14,7 +14,7 @@ PHP 8.2+, Laravel 10+ and Git. In a branch or a copy of your app:
 
 ```bash
 composer config repositories.ozi-ui git https://github.com/thomaz-ozi/ozi-ui-next
-composer config repositories.ozi-device-audio git https://github.com/thomaz-ozi/ozi-device-audio
+composer config repositories.ozi-device-audio git https://github.com/ozistack-tools/ozi-device-audio
 composer require "ozi-ui/core:^3.0@beta" "ozi-device/audio:^1.0@beta"
 ```
 
@@ -72,7 +72,7 @@ There is also an optional dark skin, [clarity](public/themes/clarity/README.md).
 ## Help and changes
 
 - What changed since 2.x: [CHANGELOG.md](CHANGELOG.md)
-- Found a problem? [Open an issue](https://github.com/thomaz-ozi/ozi-device-audio/issues) with the output of `php artisan ozi:check`.
+- Found a problem? [Open an issue](https://github.com/ozistack-tools/ozi-device-audio/issues) with the output of `php artisan ozi:check`.
 
 ## Working on this package
 
