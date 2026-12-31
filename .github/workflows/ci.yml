@@ -41,6 +41,11 @@ jobs:
         env:
           OZI_CORE: ${{ github.workspace }}/core
 
+      # ozi-stack e ozistack (sem o -tools) no GitHub são contas de outras pessoas
+      - name: Endereços (nenhuma conta alheia)
+        if: always()
+        run: node core/tools/check-enderecos.mjs audio
+
       - name: Rodar aceites
         if: always()
         run: node core/tests/aceites/run.mjs --satellite audio
