@@ -4,7 +4,7 @@ All notable changes to `ozi-device/audio`. The package follows [Semantic Version
 number. Up to 2.x this component (`ozi-audio`) came inside [`ozi-ui/core`](https://github.com/thomaz-ozi/ozi-ui); the changes below
 are for those who come from there.
 
-## [1.0.0-beta.1] — unreleased
+## [1.0.0-beta.1] — 2026-12-31
 
 First public beta, for `ozi-ui/core` 3.0. **Do not use it in production.**
 
