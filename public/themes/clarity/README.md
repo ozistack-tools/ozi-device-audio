@@ -1,11 +1,9 @@
-# Skin `clarity` — ozi-audio (v2)
+# Skin `clarity` — ozi-audio
 
 Skin visual + comportamento para o **ozi-audio**: card escuro (dark-first),
 **play azul**, progresso/volume **roxo**, **Gravar vermelho** / **Concluir verde**,
 e transporte de gravação estilo mensageiro (Pausar/Continuar, lixeira, Concluir
 num clique). Cobre os três modos: `player`, `recorder`, `full`.
-
-> **Requer** `ozi-audio.js >= 4.3.0` (API `recordPause`/`recordResume`).
 
 ---
 
@@ -13,12 +11,12 @@ num clique). Cobre os três modos: `player`, `recorder`, `full`.
 
 ```html
 <!-- no <head>: tokens → overrides → dark -->
-<link rel="stylesheet" href="/plugins/ozi-ui/themes/clarity/tokens.css">
-<link rel="stylesheet" href="/plugins/ozi-ui/themes/clarity/overrides.css">
-<link rel="stylesheet" href="/plugins/ozi-ui/themes/clarity/dark.css">
+<link rel="stylesheet" href="/plugins/ozi-ui/satellites/audio/themes/clarity/tokens.css">
+<link rel="stylesheet" href="/plugins/ozi-ui/satellites/audio/themes/clarity/overrides.css">
+<link rel="stylesheet" href="/plugins/ozi-ui/satellites/audio/themes/clarity/dark.css">
 
 <!-- comportamento do recorder/full -->
-<script src="/plugins/ozi-ui/themes/clarity/js/ozi-audio-clarity.js"></script>
+<script src="/plugins/ozi-ui/satellites/audio/themes/clarity/js/ozi-audio-clarity.js"></script>
 ```
 
 O `ozi-audio-clarity.js` decora `recorder`/`full` automaticamente (auto-scan no

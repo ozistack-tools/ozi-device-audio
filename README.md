@@ -1,65 +1,83 @@
 # ozi-device-audio
 
-> **Parte do OZI Device · requer `ozi-ui/core` ^3.0** (o áudio é a exceção do OZI Device: precisa do OZI-UI)
+> **Beta. Do not use in production.** Not on Packagist yet: install it from GitHub, as shown below.
 
-Pacote **`ozi-device/audio`**: o componente `ozi-audio` (player + gravador), fora do core a partir da 3.0.
-Versão própria (semver, linha `1.x`), lançado junto da 3.0 do core. Licença MIT.
+**`ozi-device/audio` is an audio player and recorder for Laravel and Livewire, configured in HTML.** It plays a file, records from
+the microphone and sends the recording to your server. No JavaScript to write, no build step.
 
-**Estado:** 1.0.0 em montagem (branch `1.x`), ainda não publicado no Packagist.
+It needs **[OZI-UI](https://github.com/thomaz-ozi/ozi-ui-next)** (`ozi-ui/core` 3.0). In 2.x this component came inside the core;
+in 3.0 it is a package of its own, and the attributes are the same.
 
-## Instalação
+## Install the beta
 
-Laravel:
+PHP 8.2+, Laravel 10+ and Git. In a branch or a copy of your app:
 
 ```bash
-composer require ozi-device/audio
+composer config repositories.ozi-ui git https://github.com/thomaz-ozi/ozi-ui-next
+composer config repositories.ozi-device-audio git https://github.com/thomaz-ozi/ozi-device-audio
+composer require "ozi-ui/core:^3.0@beta" "ozi-device/audio:^1.0@beta"
 ```
 
-O provider (`OziDevice\Audio\OziAudioServiceProvider`, descoberto pelo Laravel) registra o descritor
-`ozi-satellite.json` no core (`OziSatellites::register`). Depois disso a chave `audio` vale como as do core:
+Use `git`, not `vcs`: with `vcs`, Composer asks GitHub about every tag and stops at the limit for those without a token.
+
+## Example: record, save and play
+
+The page:
 
 ```blade
-@oziStyles(['audio'])
-@oziScripts(['audio'])
+<head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @oziStyles(['audio'])
+    @oziScripts(['audio'])
+</head>
+
+<div id="message"
+     data-ozi-audio="full"
+     data-ozi-audio-title="Voice message"
+     data-ozi-audio-save-url="/audios"
+     data-ozi-audio-save-field="audio"></div>
 ```
 
-O `@oziScripts` sem lista carrega tudo, o audio incluído; o grupo `livewire` também o traz.
+The route that receives the recording, in `routes/web.php`:
 
-Sem Laravel (CDN/standalone), o core carrega o satélite antes da lista de plugins:
+```php
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
-```html
-<script src="…/ozi-ui/ozi.js"></script>
-<script>
-    oziConf({ satellites: ['…/ozi-device-audio/ozi-satellite.js'], plugins: ['audio'] });
-</script>
+Route::post('/audios', function (Request $request) {
+    $request->validate(['audio' => 'required|file|max:2048']);   // 2 MB, the default limit of PHP
+    $path = $request->file('audio')->store('audios', 'public');
+
+    return ['value' => $path, 'url' => Storage::disk('public')->url($path)];
+})->middleware('auth');   // anyone who reaches this route can store files: keep it protected
 ```
 
-Sem o satélite, o core avisa: `data-ozi-audio*` na página, `'audio'` na lista do `oziConf`, a chave no
-`@oziScripts` (W002) e o `ozi:check` dizem "instale com composer require ozi-device/audio".
+Run `php artisan storage:link` once, so the browser can play the saved file. `value` becomes the value of the field
+(`el.value`, `wire:model`); `url` is the address that plays. The browser only opens the microphone over HTTPS or on `localhost`.
 
-## O que o pacote tem
+## The three modes
 
-```
-ozi-satellite.json          descritor (formato 1): entrada audio, deps, js, css, lang, ícones, manifesto, themes
-public/
-  ozi-satellite.js          o descritor para o CDN (gerado: node tools/build.mjs)
-  js/ozi-audio.js           o componente (com a fatia do manifesto entre os marcadores)
-  css/ozi-audio.css         o CSS do componente
-  lang/{pt-BR,en,es}.js     textos
-  svg/                      ícones (icons.json)
-  ozi-audio.manifest.json   manifesto completo (OZI.manifest('audio'))
-  themes/<tema>/ozi-audio.css   tokens e ajustes do audio por tema do core (default, bootstrap5, tailwind;
-                            _template é o modelo). O core põe o do tema ativo (entrada themes) e troca no oziConf({ theme }).
-  themes/clarity/           skin clarity (opcional): tokens, overrides, dark e js/ozi-audio-clarity.js
-src/OziAudioServiceProvider.php
-```
+| `data-ozi-audio` | What it shows |
+|---|---|
+| `player` | Plays the file in `data-ozi-audio-url` |
+| `recorder` | Records and sends to `data-ozi-audio-save-url` |
+| `full` | Both, in the same widget |
 
-## Desenvolvimento
+Other attributes: `data-ozi-audio-max-duration` (seconds), `data-ozi-audio-required`, `data-ozi-audio-volume="false"` and
+`data-ozi-audio-speed="false"`. With Livewire, put `wire:model` on the same `<div>`.
 
-- `node tools/build.mjs` gera o `public/ozi-satellite.js` e a fatia do manifesto no `ozi-audio.js` (usa o
-  `tools/build-manifest.mjs --satellite` do core: `OZI_CORE`, `../ozi-ui-pkg` ou `vendor/ozi-ui/core`).
-  `--check` só confere.
-- Aceites em `tests/aceites/`, rodados pelo runner do core:
-  `node tests/aceites/run.mjs --satellite ../ozi-ui-satellite-audio` (no `ozi-ui-pkg`).
+There is also an optional dark skin, [clarity](public/themes/clarity/README.md).
 
-Histórico: [CHANGELOG.md](CHANGELOG.md).
+## Help and changes
+
+- What changed since 2.x: [CHANGELOG.md](CHANGELOG.md)
+- Found a problem? [Open an issue](https://github.com/thomaz-ozi/ozi-device-audio/issues) with the output of `php artisan ozi:check`.
+
+## Working on this package
+
+Keep `ozi-ui-next` beside this folder, as `ozi-ui-pkg`. `node tools/build.mjs` writes `public/ozi-satellite.js` and the manifest inside
+`ozi-audio.js` (`--check` only compares). The browser tests run from the core:
+`node tests/aceites/run.mjs --satellite ../ozi-device-audio`.
+
+MIT license.
