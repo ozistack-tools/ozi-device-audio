@@ -9,6 +9,7 @@ documentação da 2.x.
 ## [1.0.0] — não lançado (sai junto da 3.0 do core) · o audio sai do core (#63 item 4; autor 15–16/12)
 
 - **Erro do servidor:** o `data-ozi-error` mostra o texto do servidor (antes, o do obrigatório).
+- **Escuro do sistema só no modo `auto`**, como no core 3.0: o `@media` pede `data-ozi-theme-mode="auto"` no `<html>`.
 - **Nome final `ozi-device/audio`**, namespace `OziDevice\Audio` (#74, 30/12; durante a montagem foi `ozi-ui/audio`, nunca
   lançado). Atributos, API, eventos, tokens e o endereço `plugins/ozi-ui/satellites/audio` não mudam.
 - **Pacote próprio `ozi-device/audio`** (requer `ozi-ui/core` ^3.0): descritor `ozi-satellite.json` (formato 1) com a

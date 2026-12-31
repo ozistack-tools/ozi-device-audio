@@ -17,7 +17,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    :root:not([data-bs-theme="light"]):not([data-ozi-theme="light"]) {
+    [data-ozi-theme-mode="auto"]:not([data-bs-theme="light"]):not([data-ozi-theme="light"]) {
         --ozi-audio-bg:            #2b3035;
     }
 }

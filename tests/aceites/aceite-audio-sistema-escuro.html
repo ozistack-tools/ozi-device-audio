@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><title>ozi-audio — Aceite: sistema escuro, sem JS</title></head>
+<body>
+<h1>ozi-audio — o sistema escuro só vale no modo <code>auto</code></h1>
+<p>⚠️ Precisa de <code>prefers-color-scheme: dark</code> emulado (o <code>run.mjs</code> do core faz isso). Sem JS, os tokens do
+player são os do claro nos três temas e na skin clarity; com <code>data-ozi-theme-mode="auto"</code>, os do escuro.</p>
+<ul id="resultados"></ul>
+<div id="veredito">rodando…</div>
+<script>
+    var ruins = 0, S = '../plugins/ozi-ui/satellites/audio/';
+    function check(nome, ok, extra) { if (!ok) ruins++; var li = document.createElement('li'); li.textContent = (ok ? '✓ ' : '✗ ') + nome + (extra ? ' — ' + extra : ''); document.getElementById('resultados').appendChild(li); }
+    async function tokens(folhas, attrs) {
+        var f = document.createElement('iframe');
+        f.srcdoc = '<!doctype html><html ' + attrs + '><head>' + folhas.map(function (c) { return '<link rel="stylesheet" href="' + S + c + '">'; }).join('') + '</head><body></body></html>';
+        document.body.appendChild(f); await new Promise(function (r) { f.onload = r; });
+        var w = f.contentWindow, nomes = {}, out = {}, css = w.getComputedStyle(w.document.documentElement);
+        (function anda(rs) { [].forEach.call(rs, function (r) { if (r.cssRules) anda(r.cssRules); (r.cssText.match(/--ozi-audio-[a-z0-9-]+/g) || []).forEach(function (x) { nomes[x] = 1; }); }); })([].concat.apply([], [].map.call(w.document.styleSheets, function (s) { return [].slice.call(s.cssRules); })));
+        Object.keys(nomes).forEach(function (x) { out[x] = css.getPropertyValue(x).trim(); });
+        f.remove(); return out;
+    }
+    var difere = function (a, b) { return Object.keys(a).filter(function (k) { return a[k] !== b[k]; }); };
+    (async function () {
+        try {
+            check('0 premissa: sistema emulado em escuro', matchMedia('(prefers-color-scheme: dark)').matches);
+            var casos = { 'default': '', bootstrap5: '', tailwind: '', clarity: 'data-ozi-skin="clarity" ' };
+            for (var t in casos) {
+                var folhas = t === 'clarity' ? ['css/ozi-audio.css', 'themes/clarity/tokens.css', 'themes/clarity/overrides.css', 'themes/clarity/dark.css'] : ['themes/' + t + '/ozi-audio.css', 'css/ozi-audio.css'];
+                var claro = await tokens(folhas, casos[t] + 'data-ozi-theme="light"'), d = difere(await tokens(folhas, casos[t]), claro);
+                check(t + ': sem JS, os tokens são os do claro', !d.length && Object.keys(claro).length > 5, d.slice(0, 4).join(' '));
+                check(t + ': no modo auto, o sistema escurece', difere(await tokens(folhas, casos[t] + 'data-ozi-theme-mode="auto"'), claro).length > 0);
+            }
+        } catch (e) { check('sem exceção', false, e && e.stack); }
+        document.getElementById('veredito').textContent = (ruins ? '✗' : '✓') + ' ACEITE audio no sistema escuro: ' + (ruins ? 'FALHOU' : 'PASSOU');
+    })();
+</script>
+</body>
+</html>

@@ -106,7 +106,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    :root:not([data-ozi-theme="light"]):not([data-bs-theme="light"]) {
+    [data-ozi-theme-mode="auto"]:not([data-ozi-theme="light"]):not([data-bs-theme="light"]) {
         --ozi-audio-bg-local:       rgba(31, 41, 55, 0.9);
         --ozi-audio-shadow:         rgba(0, 0, 0, 0.35);
         --ozi-audio-border-color:   rgba(255, 255, 255, 0.08);

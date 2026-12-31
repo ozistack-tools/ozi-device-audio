@@ -21,7 +21,7 @@
 
 /* ─── escuro — themes/default/dark.css ─── */
 @media (prefers-color-scheme: dark) {
-    :root:not([data-ozi-theme="light"]) {
+    [data-ozi-theme-mode="auto"]:not([data-ozi-theme="light"]) {
         --ozi-audio-bg:             var(--ozi-color-gray-100);
     }
 }

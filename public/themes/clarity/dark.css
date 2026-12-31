@@ -21,7 +21,7 @@
 
 /* auto — respeita preferência do sistema */
 @media (prefers-color-scheme: dark) {
-    :root[data-ozi-skin~="clarity"]:not([data-ozi-theme="light"]):not([data-bs-theme="light"]) {
+    [data-ozi-theme-mode="auto"][data-ozi-skin~="clarity"]:not([data-ozi-theme="light"]):not([data-bs-theme="light"]) {
         --ozi-audio-bg:              #191b21;
         --ozi-audio-bg-local:        #191b21;
         --ozi-audio-color:           #333844;
